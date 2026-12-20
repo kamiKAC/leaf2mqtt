@@ -34,13 +34,13 @@ class BatteryInfoBuilder extends BuilderBase {
   BatteryInfoBuilder withLastUpdatedDateTime(DateTime lastUpdatedDateTime) =>
     _withInfo('lastUpdatedDateTimeUtc', lastUpdatedDateTime.toUtc().toIso8601String());
 
-  BatteryInfoBuilder withTimeToFullL2(Duration timeToFullL2) =>
+  BatteryInfoBuilder withTimeToFullL2(Duration? timeToFullL2) =>
     _withInfo('timeToFullL2InMinutes', timeToFullL2);
 
-  BatteryInfoBuilder withTimeToFullL2_6kw(Duration timeToFullL2_6kw) =>
+  BatteryInfoBuilder withTimeToFullL2_6kw(Duration? timeToFullL2_6kw) =>
     _withInfo('timeToFullL2_6kwInMinutes', timeToFullL2_6kw);
 
-  BatteryInfoBuilder withTimeToFullTrickle(Duration timeToFullTrickle) =>
+  BatteryInfoBuilder withTimeToFullTrickle(Duration? timeToFullTrickle) =>
     _withInfo('timeToFullTrickleInMinutes', timeToFullTrickle);
 
   BatteryInfoBuilder withChargingSpeed(String chargingSpeed) =>

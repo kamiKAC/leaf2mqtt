@@ -12,7 +12,8 @@ dependencies:
     git:
       url: https://github.com/kamiKAC/dartcarwings
       ref: v1.0.1
-  mqtt_client: ^9.6.1
+  mqtt_client: ^10.0.0
   logging: ^1.0.1
+  collection: ^1.18.0
 environment:
-  sdk: '>=2.10.0 <3.0.0'
+  sdk: '>=3.3.4 <4.0.0'

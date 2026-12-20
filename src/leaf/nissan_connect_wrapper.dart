@@ -3,22 +3,21 @@ import 'package:dartnissanconnect/src/nissanconnect_hvac.dart';
 
 import 'builder/leaf_battery_builder.dart';
 import 'builder/leaf_climate_builder.dart';
-import 'builder/leaf_cockpitstatus_builder.dart';
 import 'builder/leaf_location_builder.dart';
 import 'builder/leaf_stats_builder.dart';
 import 'leaf_session.dart';
 import 'leaf_vehicle.dart';
 
 class NissanConnectSessionWrapper extends LeafSessionInternal {
-  NissanConnectSessionWrapper(String username, String password)
+  NissanConnectSessionWrapper(String? username, String? password)
     : super(username, password);
 
-  NissanConnectSession _session;
+  late NissanConnectSession _session;
 
   @override
   Future<void> login() async {
     _session = NissanConnectSession();
-    await _session.login(username: username, password: password);
+    await _session.login(username: username!, password: password!);
 
     final List<VehicleInternal> newVvehicles = _session.vehicles.map((NissanConnectVehicle vehicle) =>
       NissanConnectVehicleWrapper(vehicle)).toList();
@@ -36,7 +35,7 @@ class NissanConnectVehicleWrapper extends VehicleInternal {
 
   NissanConnectVehicle _getVehicle() =>
     _session.vehicles.firstWhere((NissanConnectVehicle v) => v.vin.toString() == vin,
-      orElse: () => throw Exception('Could not find matching vehicle: $vin number of vehicles: ${_session.vehicles.length}'));
+      orElse: (() => throw Exception('Could not find matching vehicle: $vin number of vehicles: ${_session.vehicles.length}')) as NissanConnectVehicle Function()?);
 
   @override
   bool isFirstVehicle() => _session.vehicle.vin == vin;
@@ -70,11 +69,8 @@ class NissanConnectVehicleWrapper extends VehicleInternal {
 
     final NissanConnectBattery battery = await _getVehicle().requestBatteryStatus();
 
-    final int percentage =
-      double.tryParse(battery.batteryPercentage.replaceFirst('%', ''))?.round();
-
     return saveAndPrependVin(BatteryInfoBuilder()
-           .withChargePercentage(percentage ?? -1)
+           .withChargePercentage(battery.batteryPercentage)
            .withConnectedStatus(battery.isConnected)
            .withChargingStatus(battery.isCharging)
            .withCruisingRangeAcOffKm(battery.cruisingRangeAcOffKm)
@@ -107,10 +103,10 @@ class NissanConnectVehicleWrapper extends VehicleInternal {
   }
 
   @override
-  Future<bool> startClimate(int targetTemperatureCelsius) =>
+  Future<bool> startClimate(int? targetTemperatureCelsius) =>
     _getVehicle().requestClimateControlOn(
       DateTime.now(),
-      targetTemperatureCelsius);
+      targetTemperatureCelsius!);
 
   @override
   Future<bool> stopClimate() =>
@@ -126,11 +122,10 @@ class NissanConnectVehicleWrapper extends VehicleInternal {
       .build());
   }
 
+  // Note: This is only a dummy method. It returns an empty map.
+  // dartnissanconnect >= 1.1.0 no longer provides a cockpit status request.
   @override
   Future<Map<String, String>> fetchCockpitStatus() async {
-    final NissanConnectCockpitStatus cockpitStatus = await _getVehicle().requestCockpitStatus();
-    return saveAndPrependVin(CockpitStatusInfoBuilder()
-      .withTotalMileage(cockpitStatus.totalMileage)
-      .build());
+    return Future<Map<String, String>>.value(<String, String>{});
   }
 }
