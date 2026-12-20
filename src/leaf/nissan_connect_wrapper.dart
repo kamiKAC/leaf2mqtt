@@ -1,8 +1,11 @@
 import 'package:dartnissanconnect/dartnissanconnect.dart';
 import 'package:dartnissanconnect/src/nissanconnect_hvac.dart';
+import 'package:dartnissanconnect/src/nissanconnect_response.dart';
+import 'package:dartnissanconnect/src/util/my_nissan_settings.dart';
 
 import 'builder/leaf_battery_builder.dart';
 import 'builder/leaf_climate_builder.dart';
+import 'builder/leaf_cockpitstatus_builder.dart';
 import 'builder/leaf_location_builder.dart';
 import 'builder/leaf_stats_builder.dart';
 import 'leaf_session.dart';
@@ -122,10 +125,24 @@ class NissanConnectVehicleWrapper extends VehicleInternal {
       .build());
   }
 
-  // Note: This is only a dummy method. It returns an empty map.
-  // dartnissanconnect >= 1.1.0 no longer provides a cockpit status request.
+  // dartnissanconnect >= 1.1.0 no longer provides a cockpit status request,
+  // so the (still working) car-adapter cockpit endpoint is queried directly.
   @override
   Future<Map<String, String>> fetchCockpitStatus() async {
-    return Future<Map<String, String>>.value(<String, String>{});
+    final NissanConnectVehicle vehicle = _getVehicle();
+    final NissanConnectResponse response = await vehicle.session.requestWithRetry(
+      endpoint:
+        '${MyNissanSettings.eu.carAdapterBaseUrl}/v1/cars/${vehicle.vin}/cockpit',
+      method: 'GET');
+
+    if (response.statusCode != 200) {
+      throw StateError('Cockpit status request failed with HTTP ${response.statusCode}');
+    }
+
+    final NissanConnectCockpitStatus cockpitStatus =
+      NissanConnectCockpitStatus(response.body as Map<dynamic, dynamic>);
+    return saveAndPrependVin(CockpitStatusInfoBuilder()
+      .withTotalMileage(cockpitStatus.totalMileage)
+      .build());
   }
 }
